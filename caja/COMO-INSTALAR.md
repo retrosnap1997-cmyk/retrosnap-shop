@@ -18,5 +18,5 @@ racks, motos, alquileres) se guardan en un Google Sheet tuyo. Para conectarlo:
 Las pestañas `caja`, `racks`, `motos` y `alq` del Sheet se crean solas.
 
 **Si algún día cambia el Code.gs:** pegá el nuevo, guardá y hacé
-**Implementar → Administrar implementaciones → editar (lápiz) → Nueva versión**.
+**Implementar → Gestionar implementaciones → editar (lápiz) → Nueva versión**.
 Así la URL no cambia. Cambios de pantallas NO necesitan esto.
