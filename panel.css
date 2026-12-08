@@ -96,6 +96,8 @@ body {
 
 .card-studio { background: var(--rojo); color: var(--blanco); }
 .card-tienda { background: var(--blanco); color: var(--negro); }
+.card-caja { background: var(--negro); color: var(--blanco); }
+.card-caja .card-ico { background: rgba(255,255,255,.12); }
 
 .card-ico {
   flex: 0 0 auto; width: 58px; height: 58px; border-radius: 14px;

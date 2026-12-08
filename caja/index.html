@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0A0A">
+<title>RetroSnap · Caja y Moto</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* RetroSnap · Caja, racks y moto. Paleta del logo (igual que panel.css):
+   rojo #B2382F, negro #0F0A0A, blanco, hueso #f4f1ec. Archivo Black + Inter. */
+:root{color-scheme:light;--bg:#f4f1ec;--card:#ffffff;--ink:#0F0A0A;--mut:#6f6866;--line:#e6e1da;--sea:#0F0A0A;--pink:#B2382F;--sun:#ffffff;--tar:#0F0A0A;--gold:#E9B949;--ok:#2f6b3f;--bad:#B2382F}
+
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}h3{font-size:20px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}.wrap{max-width:1100px;margin:0 auto}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+button.go{background:var(--pink);border-color:var(--pink);color:#fff}button.ghost{border-color:var(--line)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 140px}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.mut{color:var(--mut);font-size:14px}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--tar);color:#fff;border-bottom:5px solid var(--pink);padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top,0px))!important;background-image:radial-gradient(120% 90% at 50% -10%,rgba(178,56,47,.45),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px);background-size:auto,16px 16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{margin:0}.logo-card{display:inline-block;background:#fff;border:3px solid #000;border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.5);transform:rotate(-1.2deg);width:clamp(170px,38vw,260px)}.logo-card img{display:block;width:100%;height:auto;border-radius:8px}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap}.hdr-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soy{color:#fff;margin:0;display:flex;gap:6px;align-items:center;font-size:14px}.soy select{width:auto;min-height:40px;border-color:rgba(255,255,255,.3);background:transparent;color:#fff}.soy option{color:#10201f}
+nav a{color:#fff;font-weight:800;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.3);min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
+#banner{display:none;background:var(--gold);color:#0F0A0A;padding:10px max(4vw,14px);font-weight:600;font-size:14px}
+</style>
+<header class="band"><div class="wrap">
+  <div><h1><a href="../" class="logo-card" title="Volver al panel"><img src="../assets/logo.jpg" alt="RetroSnap · Surf Goodies" width="1472" height="832"></a></h1><p style="font-weight:800;letter-spacing:2px;font-size:13px">CAJA · RACKS · MOTO</p></div>
+  <div class="hdr-r"><nav><a href="#" data-v="caja">Caja</a><a href="#" data-v="racks">Surf racks</a><a href="#" data-v="moto">Moto</a></nav><label class="soy">Soy <select id="quien"><option>Kali</option><option>Maxi</option></select></label></div>
+</div></header>
+<div id="banner"></div>
+<div id="pinBox" class="band" hidden><form id="fPin" class="card grid" style="max-width:360px;margin:0 auto"><h3>Entrá con el PIN</h3><div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required></div><div><button class="go" type="submit">Entrar</button></div><div class="mut" id="pinMsg"></div></form></div>
+
+<style>
+.view{display:none}.view.on{display:block}
+.bal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.bal .card{border:3px solid #000;background:var(--sea);color:#fff;box-shadow:4px 4px 0 var(--pink)}.bal .card.usd{background:var(--pink);box-shadow:4px 4px 0 #000}
+.bal .big{font-size:clamp(34px,8vw,52px);margin-top:6px}.bal small{opacity:.85;font-weight:600}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li b{display:block}.list .x{min-height:36px;padding:4px 10px;font-size:13px;border-color:var(--line)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-left:4px}
+.empty{padding:20px 0;color:var(--mut)}
+</style>
+<main class="band" id="app" hidden><div class="wrap">
+
+<section id="v-caja" class="view grid">
+  <div class="bal"><div class="card"><small>Caja en colones</small><div class="big" id="balCRC">₡0</div></div><div class="card usd"><small>Caja en dólares</small><div class="big" id="balUSD">$0.00</div></div></div>
+  <form id="fCaja" class="card grid">
+    <h3>Cargar movimiento</h3>
+    <div class="row">
+      <div><label for="cTipo">Tipo</label><select id="cTipo"><option value="ingreso">Entra plata</option><option value="egreso">Sale plata</option><option value="inicial">Saldo inicial / ajuste</option></select></div>
+      <div><label for="cMon">Moneda</label><select id="cMon"><option value="CRC">Colones ₡</option><option value="USD">Dólares $</option></select></div>
+      <div><label for="cMonto">Monto</label><input id="cMonto" type="number" inputmode="decimal" step="any" min="0" required></div>
+    </div>
+    <div class="row">
+      <div style="flex-grow:2"><label for="cConc">Concepto</label><input id="cConc" placeholder="ej: venta boardshort Billabong" required></div>
+      <div><label for="cCat">Rubro</label><select id="cCat"><option>Ropa</option><option>Racks</option><option>Moto</option><option>Gastos</option><option>Otro</option></select></div>
+      <div><label for="cFecha">Fecha</label><input id="cFecha" type="date" required></div>
+    </div>
+    <div><button class="go" type="submit">Guardar</button></div>
+  </form>
+  <div class="card">
+    <div class="row" style="align-items:center"><h3 style="flex:2 1 160px">Movimientos</h3><div><select id="cFil" aria-label="Filtrar moneda"><option value="">Todas las monedas</option><option value="CRC">Solo ₡</option><option value="USD">Solo $</option></select></div></div>
+    <ul class="list" id="lCaja"></ul>
+  </div>
+</section>
+
+<section id="v-racks" class="view grid">
+  <div class="bal"><div class="card"><small>Surf racks en stock</small><div class="big" id="stock">0</div><small id="stockSub"></small></div></div>
+  <form id="fRack" class="card grid">
+    <h3>Mover stock</h3>
+    <div class="row">
+      <div><label for="rTipo">Tipo</label><select id="rTipo"><option value="venta">Venta / instalación</option><option value="entrada">Entrada (compra o fabricación)</option><option value="salida">Salida (regalo, rotura)</option><option value="inicial">Stock inicial</option></select></div>
+      <div><label for="rCant">Unidades</label><input id="rCant" type="number" inputmode="numeric" min="1" step="1" value="1" required></div>
+      <div><label for="rFecha">Fecha</label><input id="rFecha" type="date" required></div>
+    </div>
+    <div class="row" id="rPlata">
+      <div><label for="rMonto" id="rMontoL">Cobrado</label><input id="rMonto" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="rMon">Moneda</label><select id="rMon"><option value="CRC">₡</option><option value="USD">$</option></select></div>
+      <div><label><input id="rCaja" type="checkbox" checked style="width:auto;min-height:0;margin-right:6px">Pasarlo a la caja</label></div>
+    </div>
+    <div><label for="rNota">Nota</label><input id="rNota" placeholder="ej: rack doble para Honda Navi, cliente Lucas"></div>
+    <div><button class="go" type="submit">Guardar</button></div>
+  </form>
+  <div class="card"><h3>Historial</h3><ul class="list" id="lRack"></ul></div>
+</section>
+
+<style>
+.motos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);font-weight:700;min-height:40px;background:var(--card);cursor:pointer}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal-h h3::first-letter{text-transform:uppercase}.cal-h h3{font-size:clamp(20px,5vw,26px);font-size:clamp(20px,4vw,28px)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px}
+.cal .dw{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:4px}
+.day{min-height:78px;border:1px solid var(--line);border-radius:8px;padding:3px;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.day.out{opacity:.35}.day.hoy{border:2px solid var(--pink)}
+.day .n{font-size:12px;font-weight:700}
+.bar{height:16px;border-radius:4px;color:#fff;font-size:11px;font-weight:700;line-height:16px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar.res{opacity:.55;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+@media(max-width:600px){.day{min-height:56px}.bar{height:9px;font-size:0;padding:0}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw label{margin:0}
+.sw input{position:absolute;opacity:0;width:1px}.sw span{display:block;width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw input:checked+span{border-color:var(--ink)}.sw input:focus-visible+span{outline:3px solid var(--pink)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:10px}
+#modal.on{display:flex}
+#modal .card{width:min(560px,100%);max-height:92vh;overflow:auto}
+.warn{background:#fbe9c4;color:#0F0A0A;border:2px solid var(--pink);padding:8px 10px;border-radius:8px;font-weight:600;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:10;max-width:90vw}
+</style>
+<section id="v-moto" class="view grid">
+  <div class="card grid">
+    <div class="row" style="align-items:center"><h3 style="flex:2 1 160px">Las motos</h3><div style="flex:0 0 auto"><button type="button" class="ghost" data-act="newMoto">+ Agregar moto</button></div></div>
+    <div class="motos" id="motos"></div>
+    <form id="fMoto" class="grid" hidden>
+      <input type="hidden" id="mId">
+      <div><label for="mNom">Nombre</label><input id="mNom" placeholder="ej: Honda Navi roja" required></div>
+      <div><label>Color en el calendario</label><div class="sw" id="mCol"></div></div>
+      <div class="row"><button class="go" type="submit">Guardar moto</button><button type="button" class="ghost" data-act="closeMoto">Cerrar</button><button type="button" class="ghost" id="mDel" data-act="delMoto">Borrar</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="cal-h"><button type="button" class="ghost" data-act="prev" aria-label="Mes anterior">‹</button><h3 id="mes"></h3><button type="button" class="ghost" data-act="next" aria-label="Mes siguiente">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="leg"><span>Tocá un día para cargar un alquiler.</span><span>Rayado = reservado sin seña</span></div>
+  </div>
+  <div class="bal"><div class="card"><small>Por cobrar (saldos de alquileres)</small><div class="big" id="pend">₡0</div><small id="pendUSD"></small></div></div>
+  <div class="card"><h3>Alquileres de este mes y lo que viene</h3><ul class="list" id="lAlq"></ul></div>
+</section>
+</div></main>
+
+<div id="modal"><form id="fAlq" class="card grid">
+  <h3 id="aTit">Alquiler</h3>
+  <input type="hidden" id="aId">
+  <div class="row"><div><label for="aMoto">Moto</label><select id="aMoto"></select></div><div><label for="aCli">Cliente</label><input id="aCli" required></div></div>
+  <div><label for="aCon">Contacto (WhatsApp)</label><input id="aCon" inputmode="tel"></div>
+  <div class="row"><div><label for="aDe">Desde</label><input id="aDe" type="date" required></div><div><label for="aHa">Hasta</label><input id="aHa" type="date" required></div></div>
+  <div id="aWarn" class="warn" hidden></div>
+  <div class="row"><div><label for="aPre">Precio total</label><input id="aPre" type="number" inputmode="decimal" step="any" min="0"></div><div><label for="aMon">Moneda</label><select id="aMon"><option value="USD">$</option><option value="CRC">₡</option></select></div><div><label for="aSen">Seña recibida</label><input id="aSen" type="number" inputmode="decimal" step="any" min="0"></div></div>
+  <label id="aSenCajaL"><input id="aSenCaja" type="checkbox" checked style="width:auto;min-height:0;margin-right:6px">Sumar la seña a la caja</label>
+  <div class="mut" id="aRes"></div>
+  <div><label for="aNot">Notas</label><input id="aNot" placeholder="ej: deja pasaporte, casco incluido"></div>
+  <div class="row"><button class="go" type="submit">Guardar</button><button type="button" id="aCob" data-act="cobrar">Cobrar saldo</button><button type="button" class="ghost" id="aCan" data-act="cancelar">Cancelar alquiler</button><button type="button" class="ghost" id="aDel" data-act="delAlq">Borrar</button><button type="button" class="ghost" data-act="close">Cerrar</button></div>
+</form></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ds(new Date());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const nice=s=>{const d=pd(s);return d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]};
+const fm=(n,c)=>c==='USD'?'$'+(+n||0).toLocaleString('es-CR',{minimumFractionDigits:2,maximumFractionDigits:2}):'₡'+Math.round(+n||0).toLocaleString('es-CR');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const COLS=['#B2382F','#0F0A0A','#E9B949','#1c6e8c','#2f6b3f','#7a3b69','#d9792b','#6f6866'];
+const S={caja:[],racks:[],motos:[],alq:[]};
+let mes=new Date(),PIN='';mes.setDate(1);
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function banner(t){const b=$('#banner');b.textContent=t;b.style.display=t?'block':'none'}
+const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const API=()=>(window.CAJA_API||LS.get('rs_api')||'').trim();
+async function run(fn,pin,a,b){
+  const body={action:fn,pin};if(fn==='save'){body.tabla=a;body.obj=b}else if(fn==='remove'){body.tabla=a;body.id=b}
+  const r=await fetch(API(),{method:'POST',body:JSON.stringify(body)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'Error');return j.data}
+const quien=()=>$('#quien').value;
+let pending=0;
+async function put(col,o){
+  if(col!=='motos'&&!o.quien)o.quien=quien();
+  const i=S[col].findIndex(x=>x.id===o.id);if(i>=0)S[col][i]=o;else S[col].push(o);render();
+  pending++;try{await run('save',PIN,col,o)}catch(e){toast(String(e).includes('PIN')?'PIN incorrecto':'No se pudo guardar, revisá la señal');}finally{pending--}
+}
+async function del(col,id){
+  S[col]=S[col].filter(x=>x.id!==id);render();
+  pending++;try{await run('remove',PIN,col,id)}catch(e){toast('No se pudo borrar')}finally{pending--}
+}
+function arm(b,fn){if(b.dataset.armed){fn()}else{b.dataset.armed='1';const t=b.textContent;b.textContent='¿Seguro?';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},3000)}}
+
+/* ---------- vistas ---------- */
+let vista=LS.get('rs_vista')||'caja';
+function route(){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+vista));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===vista))}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();vista=a.dataset.v;LS.set('rs_vista',vista);route();scrollTo(0,0)});
+
+/* ---------- caja ---------- */
+const sign=m=>m.tipo==='egreso'?-1:1;
+function renderCaja(){
+  const bal={CRC:0,USD:0};S.caja.forEach(m=>bal[m.moneda]+=sign(m)*(+m.monto||0));
+  $('#balCRC').textContent=fm(bal.CRC,'CRC');$('#balUSD').textContent=fm(bal.USD,'USD');
+  const f=$('#cFil').value;
+  const l=S.caja.filter(m=>!f||m.moneda===f).sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts));
+  $('#lCaja').innerHTML=l.length?l.map(m=>`<li><div><b>${esc(m.concepto)}</b><span class="mut">${esc(nice(m.fecha))}<span class="tag">${esc(m.cat)}</span>${m.tipo==='inicial'?'<span class="tag">saldo inicial</span>':''}${m.quien?' · '+esc(m.quien):''}</span></div><span class="num ${sign(m)<0?'neg':'pos'}">${sign(m)<0?'−':'+'}${esc(fm(m.monto,m.moneda))}</span><button type="button" class="x" data-act="delCaja" data-id="${esc(m.id)}">Borrar</button></li>`).join(''):'<li class="empty">Caja vacía. Arrancá cargando el saldo inicial en ₡ y en $.</li>';
+}
+$('#cFil').onchange=renderCaja;
+$('#fCaja').onsubmit=e=>{e.preventDefault();
+  put('caja',{id:uid(),ts:String(Date.now()),tipo:$('#cTipo').value,moneda:$('#cMon').value,monto:+$('#cMonto').value,concepto:$('#cConc').value.trim(),cat:$('#cCat').value,fecha:$('#cFecha').value});
+  $('#cMonto').value='';$('#cConc').value='';toast('Anotado');};
+
+/* ---------- racks ---------- */
+const rs=r=>r.tipo==='venta'||r.tipo==='salida'?-1:1;
+function renderRacks(){
+  const st=S.racks.reduce((a,r)=>a+rs(r)*(+r.cant||0),0);
+  $('#stock').textContent=st;
+  const vend=S.racks.filter(r=>r.tipo==='venta').reduce((a,r)=>a+(+r.cant||0),0);
+  $('#stockSub').textContent=vend?`${vend} vendidos en total`:'';
+  const nom={venta:'Venta',entrada:'Entrada',salida:'Salida',inicial:'Stock inicial'};
+  const l=[...S.racks].sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts));
+  $('#lRack').innerHTML=l.length?l.map(r=>`<li><div><b>${esc(nom[r.tipo]||r.tipo)}${r.monto?' · '+esc(fm(r.monto,r.moneda)):''}</b><span class="mut">${esc(nice(r.fecha))}${r.nota?' · '+esc(r.nota):''}${r.quien?' · '+esc(r.quien):''}</span></div><span class="num ${rs(r)<0?'neg':'pos'}">${rs(r)<0?'−':'+'}${esc(r.cant)} u</span><button type="button" class="x" data-act="delRack" data-id="${esc(r.id)}">Borrar</button></li>`).join(''):'<li class="empty">Sin movimientos. Cargá el stock inicial de racks.</li>';
+}
+function rackForm(){const t=$('#rTipo').value;$('#rPlata').hidden=!(t==='venta'||t==='entrada');$('#rMontoL').textContent=t==='venta'?'Cobrado (total)':'Costo (total)'}
+$('#rTipo').onchange=rackForm;
+$('#fRack').onsubmit=e=>{e.preventDefault();
+  const t=$('#rTipo').value,cant=Math.max(1,parseInt($('#rCant').value)||1),monto=+$('#rMonto').value||0,mon=$('#rMon').value,nota=$('#rNota').value.trim(),fecha=$('#rFecha').value;
+  const r={id:uid(),ts:String(Date.now()),tipo:t,cant,fecha,nota,monto:(t==='venta'||t==='entrada')?monto:0,moneda:mon};
+  if(r.monto&&$('#rCaja').checked){put('caja',{id:uid(),ts:r.ts,tipo:t==='venta'?'ingreso':'egreso',moneda:mon,monto,concepto:(t==='venta'?'Venta ':'Compra ')+cant+' surf rack'+(cant>1?'s':'')+(nota?' – '+nota:''),cat:'Racks',fecha})}
+  put('racks',r);$('#rMonto').value='';$('#rNota').value='';$('#rCant').value=1;toast('Stock actualizado');};
+
+/* ---------- motos ---------- */
+const motoById=id=>S.motos.find(m=>m.id===id);
+$('#mCol').innerHTML=COLS.map((c,i)=>`<label><input type="radio" name="mc" value="${c}" ${i?'':'checked'} aria-label="Color ${i+1}"><span style="background:${c}"></span></label>`).join('');
+function openMoto(m){$('#fMoto').hidden=false;$('#mId').value=m?m.id:'';$('#mNom').value=m?m.nombre:'';$('#mDel').hidden=!m;
+  const used=S.motos.map(x=>x.color);const c=m?m.color:(COLS.find(x=>!used.includes(x))||COLS[0]);
+  document.querySelectorAll('[name=mc]').forEach(r=>r.checked=r.value===c);$('#mNom').focus()}
+$('#fMoto').onsubmit=e=>{e.preventDefault();const id=$('#mId').value||uid();
+  put('motos',{id,nombre:$('#mNom').value.trim(),color:(document.querySelector('[name=mc]:checked')||{}).value||COLS[0],ts:String(Date.now())});$('#fMoto').hidden=true;};
+function renderMotos(){
+  $('#motos').innerHTML=S.motos.length?S.motos.map(m=>`<button type="button" class="chip" data-act="editMoto" data-id="${esc(m.id)}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.nombre)}</button>`).join(''):'<span class="mut">Todavía no hay motos. Agregá la primera para usar el calendario.</span>';
+  $('#aMoto').innerHTML=S.motos.map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('');
+}
+
+/* ---------- alquileres ---------- */
+const estado=a=>a.cancelado?'cancelado':a.pagado?'pagado':(+a.sena>0?'seña':'reserva');
+const saldo=a=>a.pagado||a.cancelado?0:Math.max(0,(+a.precio||0)-(+a.sena||0));
+const dias=a=>Math.round((pd(a.hasta)-pd(a.desde))/864e5)+1;
+function renderCal(){
+  $('#mes').textContent=mes.toLocaleDateString('es-CR',{month:'long',year:'numeric'});
+  const start=new Date(mes);start.setDate(1-((mes.getDay()+6)%7));
+  const act=S.alq.filter(a=>!a.cancelado);let h=['L','M','X','J','V','S','D'].map(d=>`<div class="dw">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ds(d);
+    if(i===35&&d.getMonth()!==mes.getMonth())break;
+    const bars=act.filter(a=>a.desde<=s&&a.hasta>=s).map(a=>{const m=motoById(a.moto);const lab=a.desde===s||d.getDay()===1;
+      return `<div class="bar ${estado(a)==='reserva'?'res':''}" data-act="editAlq" data-id="${esc(a.id)}" style="background:${esc(m?m.color:'#888')}">${lab?esc(a.cliente):'&nbsp;'}</div>`}).join('');
+    h+=`<div class="day ${d.getMonth()!==mes.getMonth()?'out':''} ${s===today()?'hoy':''}" data-act="newAlq" data-d="${s}"><span class="n">${d.getDate()}</span>${bars}</div>`}
+  $('#cal').innerHTML=h;
+}
+function renderAlq(){
+  const ini=ds(mes);const l=S.alq.filter(a=>a.hasta>=ini).sort((a,b)=>a.desde.localeCompare(b.desde));
+  const p={CRC:0,USD:0};S.alq.forEach(a=>p[a.moneda]=(p[a.moneda]||0)+saldo(a));
+  $('#pend').textContent=fm(p.USD,'USD');$('#pendUSD').textContent=p.CRC?'+ '+fm(p.CRC,'CRC'):'';
+  $('#lAlq').innerHTML=l.length?l.map(a=>{const m=motoById(a.moto);const e=estado(a);
+    return `<li><div><b><span class="dot" style="display:inline-block;margin-right:6px;background:${esc(m?m.color:'#888')}"></span>${esc(a.cliente)}<span class="tag">${e}</span></b><span class="mut">${esc(nice(a.desde))} → ${esc(nice(a.hasta))} · ${dias(a)} día${dias(a)>1?'s':''} · ${esc(m?m.nombre:'moto borrada')}${a.contacto?' · '+esc(a.contacto):''}</span></div><span class="num">${saldo(a)?'debe '+esc(fm(saldo(a),a.moneda)):esc(fm(a.precio,a.moneda))}</span><button type="button" class="x" data-act="editAlq" data-id="${esc(a.id)}">Abrir</button></li>`}).join(''):'<li class="empty">Nada en el calendario desde este mes.</li>';
+}
+function overlap(){const id=$('#aId').value,mo=$('#aMoto').value,de=$('#aDe').value,ha=$('#aHa').value;
+  const c=S.alq.find(a=>a.id!==id&&!a.cancelado&&a.moto===mo&&de&&ha&&a.desde<=ha&&a.hasta>=de);
+  const w=$('#aWarn');if(de&&ha&&ha<de){w.textContent='La fecha "hasta" es antes que "desde".';w.hidden=false;return}
+  w.hidden=!c;if(c)w.textContent=`Ojo: se pisa con ${c.cliente} (${nice(c.desde)} → ${nice(c.hasta)}).`;resumen()}
+function resumen(){const pr=+$('#aPre').value||0,se=+$('#aSen').value||0,mo=$('#aMon').value,de=$('#aDe').value,ha=$('#aHa').value;
+  const n=de&&ha&&ha>=de?Math.round((pd(ha)-pd(de))/864e5)+1:0;
+  $('#aRes').textContent=(n?n+(n>1?' días · ':' día · '):'')+(pr?'Falta cobrar '+fm(Math.max(0,pr-se),mo):'')}
+['#aMoto','#aDe','#aHa'].forEach(s=>$(s).addEventListener('change',overlap));['#aPre','#aSen','#aMon'].forEach(s=>$(s).addEventListener('input',resumen));
+function openAlq(a,d){
+  if(!S.motos.length){toast('Primero agregá una moto');openMoto();return}
+  $('#aTit').textContent=a?'Editar alquiler':'Nuevo alquiler';$('#aId').value=a?a.id:'';
+  $('#aMoto').value=a?a.moto:S.motos[0].id;$('#aCli').value=a?a.cliente:'';$('#aCon').value=a?a.contacto||'':'';
+  $('#aDe').value=a?a.desde:d;$('#aHa').value=a?a.hasta:d;$('#aPre').value=a?a.precio||'':'';$('#aMon').value=a?a.moneda:'USD';
+  $('#aSen').value=a?a.sena||'':'';$('#aNot').value=a?a.notas||'':'';
+  $('#aSenCajaL').hidden=!!(a&&a.senaCaja);$('#aCob').hidden=!(a&&saldo(a)>0);$('#aCan').hidden=!a;$('#aDel').hidden=!a;
+  $('#aCan').textContent=a&&a.cancelado?'Reactivar':'Cancelar alquiler';
+  $('#modal').classList.add('on');overlap();$('#aCli').focus()}
+function closeAlq(){$('#modal').classList.remove('on')}
+function readAlq(){const id=$('#aId').value;const old=S.alq.find(x=>x.id===id)||{};
+  return {...old,id:id||uid(),ts:old.ts||String(Date.now()),moto:$('#aMoto').value,cliente:$('#aCli').value.trim(),contacto:$('#aCon').value.trim(),desde:$('#aDe').value,hasta:$('#aHa').value,precio:+$('#aPre').value||0,moneda:$('#aMon').value,sena:+$('#aSen').value||0,notas:$('#aNot').value.trim()}}
+$('#fAlq').onsubmit=e=>{e.preventDefault();const a=readAlq();if(a.hasta<a.desde){toast('Revisá las fechas');return}
+  if(a.sena>0&&!a.senaCaja&&$('#aSenCaja').checked){const m=motoById(a.moto);
+    put('caja',{id:uid(),ts:String(Date.now()),tipo:'ingreso',moneda:a.moneda,monto:a.sena,concepto:'Seña '+(m?m.nombre:'moto')+' – '+a.cliente,cat:'Moto',fecha:today()});a.senaCaja=true}
+  put('alq',a);closeAlq();toast('Alquiler guardado')};
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const id=t.dataset.id;
+  switch(t.dataset.act){
+  case 'delCaja':arm(t,()=>del('caja',id));break;
+  case 'delRack':arm(t,()=>del('racks',id));break;
+  case 'newMoto':openMoto();break;
+  case 'editMoto':openMoto(motoById(id));break;
+  case 'closeMoto':$('#fMoto').hidden=true;break;
+  case 'delMoto':{const mid=$('#mId').value;if(S.alq.some(a=>a.moto===mid)){toast('Esa moto tiene alquileres cargados, no la borro');break}arm(t,()=>{del('motos',mid);$('#fMoto').hidden=true});break}
+  case 'prev':mes.setMonth(mes.getMonth()-1);renderCal();renderAlq();break;
+  case 'next':mes.setMonth(mes.getMonth()+1);renderCal();renderAlq();break;
+  case 'newAlq':if(!e.target.closest('.bar'))openAlq(null,t.dataset.d);break;
+  case 'editAlq':e.stopPropagation();openAlq(S.alq.find(a=>a.id===id));break;
+  case 'close':closeAlq();break;
+  case 'cancelar':{const a=readAlq();a.cancelado=!a.cancelado;put('alq',a);closeAlq();break}
+  case 'delAlq':arm(t,()=>{del('alq',$('#aId').value);closeAlq()});break;
+  case 'cobrar':{const a=readAlq();const s=Math.max(0,a.precio-a.sena);const m=motoById(a.moto);
+    if(s>0)put('caja',{id:uid(),ts:String(Date.now()),tipo:'ingreso',moneda:a.moneda,monto:s,concepto:'Saldo alquiler '+(m?m.nombre:'moto')+' – '+a.cliente,cat:'Moto',fecha:today()});
+    a.pagado=true;put('alq',a);closeAlq();toast('Saldo cobrado y pasado a la caja');break}
+  }});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeAlq()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAlq()});
+
+function render(){renderCaja();renderRacks();renderMotos();renderCal();renderAlq()}
+$('#cFecha').value=today();$('#rFecha').value=today();rackForm();route();render();
+
+/* ---------- datos en Google Sheet ---------- */
+$('#quien').value=LS.get('rs_quien')||'Kali';$('#quien').onchange=()=>LS.set('rs_quien',quien());
+async function load(first){
+  if(pending)return;
+  if(first)banner('Cargando…');
+  try{const d=await run('getAll',PIN);if(pending)return;Object.assign(S,d);LS.set('rs_pin',PIN);
+    $('#pinBox').hidden=true;$('#app').hidden=false;banner('');render()}
+  catch(e){if(String(e).includes('PIN')){banner('');$('#app').hidden=true;$('#pinBox').hidden=false;$('#pinMsg').textContent=PIN?'PIN incorrecto':'';$('#pin').focus()}
+    else if(first)banner('No pude leer los datos. Revisá la señal y recargá.')}
+}
+$('#fPin').onsubmit=e=>{e.preventDefault();PIN=$('#pin').value.trim();load(true)};
+PIN=LS.get('rs_pin');
+if(!API()){banner('');$('#pinBox').hidden=false;$('#pinMsg').textContent='Falta conectar la base (URL de Apps Script en caja/config.js).';$('#fPin button').disabled=true}else load(true);
+setInterval(()=>{if(!document.hidden&&!$('#modal').classList.contains('on'))load()},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
