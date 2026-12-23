@@ -17,10 +17,16 @@ const TABS = {
   racks: ['id', 'fecha', 'tipo', 'cant', 'monto', 'moneda', 'nota', 'quien', 'ts'],
   motos: ['id', 'nombre', 'color', 'ts'],
   alq:   ['id', 'moto', 'cliente', 'contacto', 'desde', 'hasta', 'precio', 'moneda', 'sena',
-          'senaCaja', 'pagado', 'cancelado', 'notas', 'quien', 'ts']
+          'senaCaja', 'pagado', 'cancelado', 'notas', 'quien', 'ts',
+          'deposito', 'depDevuelto', 'incCasco', 'incRack', 'incCaja']
 };
-const NUM = { monto: 1, cant: 1, precio: 1, sena: 1 };
-const BOOL = { senaCaja: 1, pagado: 1, cancelado: 1 };
+// Columnas nuevas se agregan SIEMPRE al final de su lista (las filas viejas siguen alineadas).
+// Cualquier campo que la app mande y no tenga columna se guarda en la columna 'extra' (JSON),
+// asi la app puede sumar campos sin tener que volver a pegar este codigo.
+Object.keys(TABS).forEach(n => TABS[n].push('extra'));
+const VERSION = 2;
+const NUM = { monto: 1, cant: 1, precio: 1, sena: 1, deposito: 1 };
+const BOOL = { senaCaja: 1, pagado: 1, cancelado: 1, depDevuelto: 1, incCasco: 1, incRack: 1, incCaja: 1 };
 
 // La app llama con POST (cuerpo JSON en texto): {pin, action, tabla, obj, id}
 function doPost(e) {
@@ -39,7 +45,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, app: 'retrosnap-caja', version: 1 }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, app: 'retrosnap-caja', version: VERSION }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -53,6 +59,17 @@ function hoja_(name) {
     h.forEach((k, i) => { if (!NUM[k] && !BOOL[k]) sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@'); });
     sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
     sh.setFrozenRows(1);
+  } else {
+    // pestaña vieja: sumar al final las columnas nuevas que falten
+    const h = TABS[name];
+    const lastCol = Math.max(sh.getLastColumn(), 1);
+    if (lastCol < h.length) {
+      if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
+      for (let i = lastCol; i < h.length; i++) {
+        if (!NUM[h[i]] && !BOOL[h[i]]) sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@');
+      }
+      sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+    }
   }
   return sh;
 }
@@ -80,6 +97,8 @@ function leer_(name) {
         else x = String(x);
         o[k] = x;
       });
+      if (o.extra) { try { const e = JSON.parse(o.extra); Object.keys(e).forEach(k => { if (!(k in o)) o[k] = e[k]; }); } catch (err) {} }
+      delete o.extra;
       return o;
     });
 }
@@ -89,6 +108,7 @@ function getAll(pin) {
   check_(pin);
   const out = {};
   Object.keys(TABS).forEach(n => out[n] = leer_(n));
+  out._v = VERSION;
   return out;
 }
 
@@ -100,7 +120,10 @@ function save(pin, name, o) {
   lock.waitLock(15000);
   try {
     const sh = hoja_(name);
+    const known = {}; TABS[name].forEach(k => known[k] = 1);
+    const extra = {}; Object.keys(o || {}).forEach(k => { if (!known[k]) extra[k] = o[k]; });
     const row = TABS[name].map(k => {
+      if (k === 'extra') return Object.keys(extra).length ? JSON.stringify(extra) : '';
       const x = o[k];
       if (BOOL[k]) return !!x;
       if (NUM[k]) return Number(x) || 0;

@@ -126,6 +126,7 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:10px}
 #modal.on{display:flex}
 #modal .card{width:min(560px,100%);max-height:92vh;overflow:auto}
+.chks{display:flex;gap:8px;flex-wrap:wrap}.chk{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}.chk input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--pink)}.chk:has(input:checked){border-color:var(--pink);background:#fbeeec}
 .warn{background:#fbe9c4;color:#0F0A0A;border:2px solid var(--pink);padding:8px 10px;border-radius:8px;font-weight:600;font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;display:none;z-index:10;max-width:90vw}
 </style>
@@ -145,7 +146,7 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
     <div class="cal" id="cal"></div>
     <div class="leg"><span>Tocá un día para cargar un alquiler.</span><span>Rayado = reservado sin seña</span></div>
   </div>
-  <div class="bal"><div class="card"><small>Por cobrar (saldos de alquileres)</small><div class="big" id="pend">₡0</div><small id="pendUSD"></small></div></div>
+  <div class="bal"><div class="card"><small>Por cobrar (saldos de alquileres)</small><div class="big" id="pend">₡0</div><small id="pendUSD"></small><br><small id="depHeld"></small></div></div>
   <div class="card"><h3>Alquileres de este mes y lo que viene</h3><ul class="list" id="lAlq"></ul></div>
 </section>
 </div></main>
@@ -159,6 +160,8 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
   <div id="aWarn" class="warn" hidden></div>
   <div class="row"><div><label for="aPre">Precio total</label><input id="aPre" type="number" inputmode="decimal" step="any" min="0"></div><div><label for="aMon">Moneda</label><select id="aMon"><option value="USD">$</option><option value="CRC">₡</option></select></div><div><label for="aSen">Seña recibida</label><input id="aSen" type="number" inputmode="decimal" step="any" min="0"></div></div>
   <label id="aSenCajaL"><input id="aSenCaja" type="checkbox" checked style="width:auto;min-height:0;margin-right:6px">Sumar la seña a la caja</label>
+  <div class="row"><div><label for="aDep">Depósito (garantía)</label><input id="aDep" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div><div style="flex:0 1 auto"><label class="chk"><input id="aDepDev" type="checkbox">Depósito devuelto</label></div></div>
+  <div><label>Suplementos incluidos</label><div class="chks"><label class="chk"><input id="aCasco" type="checkbox">Casco</label><label class="chk"><input id="aRack" type="checkbox">Surf rack</label><label class="chk"><input id="aCajaM" type="checkbox">Caja</label></div></div>
   <div class="mut" id="aRes"></div>
   <div><label for="aNot">Notas</label><input id="aNot" placeholder="ej: deja pasaporte, casco incluido"></div>
   <div class="row"><button class="go" type="submit">Guardar</button><button type="button" id="aCob" data-act="cobrar">Cobrar saldo</button><button type="button" class="ghost" id="aCan" data-act="cancelar">Cancelar alquiler</button><button type="button" class="ghost" id="aDel" data-act="delAlq">Borrar</button><button type="button" class="ghost" data-act="close">Cerrar</button></div>
@@ -190,7 +193,7 @@ async function run(fn,pin,a,b){
   const r=await fetch(API(),{method:'POST',body:JSON.stringify(body)});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Error');return j.data}
 const quien=()=>$('#quien').value;
-let pending=0;
+let pending=0,oldBackend=false;
 async function put(col,o){
   if(col!=='motos'&&!o.quien)o.quien=quien();
   const i=S[col].findIndex(x=>x.id===o.id);if(i>=0)S[col][i]=o;else S[col].push(o);render();
@@ -257,6 +260,7 @@ function renderMotos(){
 /* ---------- alquileres ---------- */
 const estado=a=>a.cancelado?'cancelado':a.pagado?'pagado':(+a.sena>0?'seña':'reserva');
 const saldo=a=>a.pagado||a.cancelado?0:Math.max(0,(+a.precio||0)-(+a.sena||0));
+const sup=a=>{const s=[a.incCasco&&'casco',a.incRack&&'surf rack',a.incCaja&&'caja'].filter(Boolean);return s.length?' · incluye '+s.join(', '):''};
 const dias=a=>Math.round((pd(a.hasta)-pd(a.desde))/864e5)+1;
 function renderCal(){
   $('#mes').textContent=mes.toLocaleDateString('es-CR',{month:'long',year:'numeric'});
@@ -273,8 +277,10 @@ function renderAlq(){
   const ini=ds(mes);const l=S.alq.filter(a=>a.hasta>=ini).sort((a,b)=>a.desde.localeCompare(b.desde));
   const p={CRC:0,USD:0};S.alq.forEach(a=>p[a.moneda]=(p[a.moneda]||0)+saldo(a));
   $('#pend').textContent=fm(p.USD,'USD');$('#pendUSD').textContent=p.CRC?'+ '+fm(p.CRC,'CRC'):'';
+  const dep={CRC:0,USD:0};S.alq.forEach(a=>{if(+a.deposito&&!a.depDevuelto&&!a.cancelado)dep[a.moneda]=(dep[a.moneda]||0)+(+a.deposito)});
+  $('#depHeld').textContent=(dep.USD||dep.CRC)?'Depósitos en mano para devolver: '+[dep.USD?fm(dep.USD,'USD'):'',dep.CRC?fm(dep.CRC,'CRC'):''].filter(Boolean).join(' + '):'';
   $('#lAlq').innerHTML=l.length?l.map(a=>{const m=motoById(a.moto);const e=estado(a);
-    return `<li><div><b><span class="dot" style="display:inline-block;margin-right:6px;background:${esc(m?m.color:'#888')}"></span>${esc(a.cliente)}<span class="tag">${e}</span></b><span class="mut">${esc(nice(a.desde))} → ${esc(nice(a.hasta))} · ${dias(a)} día${dias(a)>1?'s':''} · ${esc(m?m.nombre:'moto borrada')}${a.contacto?' · '+esc(a.contacto):''}</span></div><span class="num">${saldo(a)?'debe '+esc(fm(saldo(a),a.moneda)):esc(fm(a.precio,a.moneda))}</span><button type="button" class="x" data-act="editAlq" data-id="${esc(a.id)}">Abrir</button></li>`}).join(''):'<li class="empty">Nada en el calendario desde este mes.</li>';
+    return `<li><div><b><span class="dot" style="display:inline-block;margin-right:6px;background:${esc(m?m.color:'#888')}"></span>${esc(a.cliente)}<span class="tag">${e}</span></b><span class="mut">${esc(nice(a.desde))} → ${esc(nice(a.hasta))} · ${dias(a)} día${dias(a)>1?'s':''} · ${esc(m?m.nombre:'moto borrada')}${a.contacto?' · '+esc(a.contacto):''}${sup(a)}${+a.deposito?' · depósito '+esc(fm(a.deposito,a.moneda))+(a.depDevuelto?' (devuelto)':' (a devolver)'):''}</span></div><span class="num">${saldo(a)?'debe '+esc(fm(saldo(a),a.moneda)):esc(fm(a.precio,a.moneda))}</span><button type="button" class="x" data-act="editAlq" data-id="${esc(a.id)}">Abrir</button></li>`}).join(''):'<li class="empty">Nada en el calendario desde este mes.</li>';
 }
 function overlap(){const id=$('#aId').value,mo=$('#aMoto').value,de=$('#aDe').value,ha=$('#aHa').value;
   const c=S.alq.find(a=>a.id!==id&&!a.cancelado&&a.moto===mo&&de&&ha&&a.desde<=ha&&a.hasta>=de);
@@ -290,12 +296,15 @@ function openAlq(a,d){
   $('#aMoto').value=a?a.moto:S.motos[0].id;$('#aCli').value=a?a.cliente:'';$('#aCon').value=a?a.contacto||'':'';
   $('#aDe').value=a?a.desde:d;$('#aHa').value=a?a.hasta:d;$('#aPre').value=a?a.precio||'':'';$('#aMon').value=a?a.moneda:'USD';
   $('#aSen').value=a?a.sena||'':'';$('#aNot').value=a?a.notas||'':'';
+  $('#aDep').value=a&&a.deposito?a.deposito:'';$('#aDepDev').checked=!!(a&&a.depDevuelto);
+  $('#aCasco').checked=!!(a&&a.incCasco);$('#aRack').checked=!!(a&&a.incRack);$('#aCajaM').checked=!!(a&&a.incCaja);
   $('#aSenCajaL').hidden=!!(a&&a.senaCaja);$('#aCob').hidden=!(a&&saldo(a)>0);$('#aCan').hidden=!a;$('#aDel').hidden=!a;
   $('#aCan').textContent=a&&a.cancelado?'Reactivar':'Cancelar alquiler';
   $('#modal').classList.add('on');overlap();$('#aCli').focus()}
 function closeAlq(){$('#modal').classList.remove('on')}
 function readAlq(){const id=$('#aId').value;const old=S.alq.find(x=>x.id===id)||{};
-  return {...old,id:id||uid(),ts:old.ts||String(Date.now()),moto:$('#aMoto').value,cliente:$('#aCli').value.trim(),contacto:$('#aCon').value.trim(),desde:$('#aDe').value,hasta:$('#aHa').value,precio:+$('#aPre').value||0,moneda:$('#aMon').value,sena:+$('#aSen').value||0,notas:$('#aNot').value.trim()}}
+  return {...old,id:id||uid(),ts:old.ts||String(Date.now()),moto:$('#aMoto').value,cliente:$('#aCli').value.trim(),contacto:$('#aCon').value.trim(),desde:$('#aDe').value,hasta:$('#aHa').value,precio:+$('#aPre').value||0,moneda:$('#aMon').value,sena:+$('#aSen').value||0,notas:$('#aNot').value.trim(),
+    deposito:+$('#aDep').value||0,depDevuelto:$('#aDepDev').checked,incCasco:$('#aCasco').checked,incRack:$('#aRack').checked,incCaja:$('#aCajaM').checked}}
 $('#fAlq').onsubmit=e=>{e.preventDefault();const a=readAlq();if(a.hasta<a.desde){toast('Revisá las fechas');return}
   if(a.sena>0&&!a.senaCaja&&$('#aSenCaja').checked){const m=motoById(a.moto);
     put('caja',{id:uid(),ts:String(Date.now()),tipo:'ingreso',moneda:a.moneda,monto:a.sena,concepto:'Seña '+(m?m.nombre:'moto')+' – '+a.cliente,cat:'Moto',fecha:today()});a.senaCaja=true}
@@ -332,8 +341,8 @@ $('#quien').value=LS.get('rs_quien')||'Kali';$('#quien').onchange=()=>LS.set('rs
 async function load(first){
   if(pending)return;
   if(first)banner('Cargando…');
-  try{const d=await run('getAll',PIN);if(pending)return;Object.assign(S,d);LS.set('rs_pin',PIN);
-    $('#pinBox').hidden=true;$('#app').hidden=false;banner('');render()}
+  try{const d=await run('getAll',PIN);if(pending)return;Object.assign(S,d);LS.set('rs_pin',PIN);oldBackend=!(d&&d._v>=2);
+    $('#pinBox').hidden=true;$('#app').hidden=false;banner(oldBackend?'Falta actualizar la base (Code.gs) para que se guarden el depósito y los suplementos del alquiler.':'');render()}
   catch(e){if(String(e).includes('PIN')){banner('');$('#app').hidden=true;$('#pinBox').hidden=false;$('#pinMsg').textContent=PIN?'PIN incorrecto':'';$('#pin').focus()}
     else if(first)banner('No pude leer los datos. Revisá la señal y recargá.')}
 }
