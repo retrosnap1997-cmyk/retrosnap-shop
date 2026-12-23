@@ -44,8 +44,8 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
 #banner{display:none;background:var(--gold);color:#0F0A0A;padding:10px max(4vw,14px);font-weight:600;font-size:14px}
 </style>
 <header class="band"><div class="wrap">
-  <div><h1><a href="../" class="logo-card" title="Volver al panel"><img src="../assets/logo.jpg" alt="RetroSnap · Surf Goodies" width="1472" height="832"></a></h1><p style="font-weight:800;letter-spacing:2px;font-size:13px">CAJA · RACKS · MOTO</p></div>
-  <div class="hdr-r"><nav><a href="#" data-v="caja">Caja</a><a href="#" data-v="racks">Surf racks</a><a href="#" data-v="moto">Moto</a></nav><label class="soy">Soy <select id="quien"><option>Kali</option><option>Maxi</option></select></label></div>
+  <div><h1><a href="../" class="logo-card" title="Volver al panel"><img src="../assets/logo.jpg" alt="RetroSnap · Surf Goodies" width="1472" height="832"></a></h1><p style="font-weight:800;letter-spacing:2px;font-size:13px">CAJA · RACKS · INSUMOS · MOTO</p></div>
+  <div class="hdr-r"><nav><a href="#" data-v="caja">Caja</a><a href="#" data-v="racks">Surf racks</a><a href="#" data-v="insumos">Insumos</a><a href="#" data-v="moto">Moto</a></nav><label class="soy">Soy <select id="quien"><option>Kali</option><option>Maxi</option></select></label></div>
 </div></header>
 <div id="banner"></div>
 <div id="pinBox" class="band" hidden><form id="fPin" class="card grid" style="max-width:360px;margin:0 auto"><h3>Entrá con el PIN</h3><div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required></div><div><button class="go" type="submit">Entrar</button></div><div class="mut" id="pinMsg"></div></form></div>
@@ -74,7 +74,7 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
     </div>
     <div class="row">
       <div style="flex-grow:2"><label for="cConc">Concepto</label><input id="cConc" placeholder="ej: venta boardshort Billabong" required></div>
-      <div><label for="cCat">Rubro</label><select id="cCat"><option>Ropa</option><option>Racks</option><option>Moto</option><option>Gastos</option><option>Otro</option></select></div>
+      <div><label for="cCat">Rubro</label><select id="cCat"><option>Ropa</option><option>Racks</option><option>Insumos</option><option>Moto</option><option>Gastos</option><option>Otro</option></select></div>
       <div><label for="cFecha">Fecha</label><input id="cFecha" type="date" required></div>
     </div>
     <div><button class="go" type="submit">Guardar</button></div>
@@ -103,6 +103,35 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
     <div><button class="go" type="submit">Guardar</button></div>
   </form>
   <div class="card"><h3>Historial</h3><ul class="list" id="lRack"></ul></div>
+</section>
+
+<style>
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.ins .card{border:3px solid #000;box-shadow:4px 4px 0 var(--pink);cursor:pointer;padding:14px}
+.ins .big{font-size:clamp(30px,7vw,42px);margin-top:4px}.ins .low{color:var(--bad)}
+</style>
+<section id="v-insumos" class="view grid">
+  <div class="ins" id="insStock"></div>
+  <form id="fIns" class="card grid">
+    <h3>Cargar insumos</h3>
+    <div class="row">
+      <div><label for="iTipo">Tipo</label><select id="iTipo"><option value="compra">Compra</option><option value="uso">Uso (instalación, rotura)</option><option value="inicial">Stock inicial / ajuste</option></select></div>
+      <div><label for="iItem">Insumo</label><input id="iItem" list="iItems" placeholder="ej: Elásticos" required autocomplete="off"><datalist id="iItems"></datalist></div>
+      <div><label for="iCant">Unidades</label><input id="iCant" type="number" inputmode="numeric" min="1" step="1" value="1" required></div>
+    </div>
+    <div class="row" id="iPlata">
+      <div><label for="iMonto">Costo total</label><input id="iMonto" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="iMon">Moneda</label><select id="iMon"><option value="CRC">₡</option><option value="USD">$</option></select></div>
+      <div><label class="chk"><input id="iCaja" type="checkbox" checked>Pagado con la caja</label></div>
+    </div>
+    <div class="row">
+      <div><label for="iFecha">Fecha</label><input id="iFecha" type="date" required></div>
+      <div style="flex-grow:2"><label for="iNota">Nota</label><input id="iNota" placeholder="ej: ferretería Cóbano"></div>
+    </div>
+    <div class="mut" id="iUnit"></div>
+    <div><button class="go" type="submit">Guardar</button></div>
+  </form>
+  <div class="card"><h3>Historial de insumos</h3><ul class="list" id="lIns"></ul></div>
 </section>
 
 <style>
@@ -227,13 +256,15 @@ $('#fCaja').onsubmit=e=>{e.preventDefault();
 
 /* ---------- racks ---------- */
 const rs=r=>r.tipo==='venta'||r.tipo==='salida'?-1:1;
+const isIns=r=>!!r.item;
+const RK=()=>S.racks.filter(r=>!isIns(r));
 function renderRacks(){
-  const st=S.racks.reduce((a,r)=>a+rs(r)*(+r.cant||0),0);
+  const st=RK().reduce((a,r)=>a+rs(r)*(+r.cant||0),0);
   $('#stock').textContent=st;
-  const vend=S.racks.filter(r=>r.tipo==='venta').reduce((a,r)=>a+(+r.cant||0),0);
+  const vend=RK().filter(r=>r.tipo==='venta').reduce((a,r)=>a+(+r.cant||0),0);
   $('#stockSub').textContent=vend?`${vend} vendidos en total`:'';
   const nom={venta:'Venta',entrada:'Entrada',salida:'Salida',inicial:'Stock inicial'};
-  const l=[...S.racks].sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts));
+  const l=RK().sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts));
   $('#lRack').innerHTML=l.length?l.map(r=>`<li><div><b>${esc(nom[r.tipo]||r.tipo)}${r.monto?' · '+esc(fm(r.monto,r.moneda)):''}</b><span class="mut">${esc(nice(r.fecha))}${r.nota?' · '+esc(r.nota):''}${r.quien?' · '+esc(r.quien):''}</span></div><span class="num ${rs(r)<0?'neg':'pos'}">${rs(r)<0?'−':'+'}${esc(r.cant)} u</span><button type="button" class="x" data-act="delRack" data-id="${esc(r.id)}">Borrar</button></li>`).join(''):'<li class="empty">Sin movimientos. Cargá el stock inicial de racks.</li>';
 }
 function rackForm(){const t=$('#rTipo').value;$('#rPlata').hidden=!(t==='venta'||t==='entrada');$('#rMontoL').textContent=t==='venta'?'Cobrado (total)':'Costo (total)'}
@@ -243,6 +274,31 @@ $('#fRack').onsubmit=e=>{e.preventDefault();
   const r={id:uid(),ts:String(Date.now()),tipo:t,cant,fecha,nota,monto:(t==='venta'||t==='entrada')?monto:0,moneda:mon};
   if(r.monto&&$('#rCaja').checked){put('caja',{id:uid(),ts:r.ts,tipo:t==='venta'?'ingreso':'egreso',moneda:mon,monto,concepto:(t==='venta'?'Venta ':'Compra ')+cant+' surf rack'+(cant>1?'s':'')+(nota?' – '+nota:''),cat:'Racks',fecha})}
   put('racks',r);$('#rMonto').value='';$('#rNota').value='';$('#rCant').value=1;toast('Stock actualizado');};
+
+/* ---------- insumos (se guardan en la tabla racks con el campo item) ---------- */
+const INS_BASE=['Elásticos','Abrazaderas'];
+const isg=r=>r.tipo==='uso'?-1:1;
+const norm=s=>String(s||'').trim().toLowerCase();
+function insNames(){const m=new Map();INS_BASE.forEach(n=>m.set(norm(n),n));S.racks.filter(isIns).forEach(r=>{if(!m.has(norm(r.item)))m.set(norm(r.item),r.item)});return [...m.values()]}
+function renderIns(){
+  const names=insNames();
+  $('#iItems').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('#insStock').innerHTML=names.map(n=>{const rows=S.racks.filter(r=>isIns(r)&&norm(r.item)===norm(n));
+    const st=rows.reduce((a,r)=>a+isg(r)*(+r.cant||0),0);
+    const last=rows.filter(r=>r.tipo==='compra'&&+r.monto&&+r.cant).sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts))[0];
+    return `<div class="card" data-act="pickIns" data-n="${esc(n)}"><small class="mut">${esc(n)}</small><div class="big ${st<=0?'low':''}">${st}</div><small class="mut">${last?'último: '+esc(fm(last.monto/last.cant,last.moneda))+' c/u':'en stock'}</small></div>`}).join('');
+  const nom={compra:'Compra',uso:'Uso',inicial:'Stock inicial'};
+  const l=S.racks.filter(isIns).sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts));
+  $('#lIns').innerHTML=l.length?l.map(r=>`<li><div><b>${esc(r.item)} · ${esc(nom[r.tipo]||r.tipo)}${+r.monto?' · '+esc(fm(r.monto,r.moneda)):''}</b><span class="mut">${esc(nice(r.fecha))}${r.nota?' · '+esc(r.nota):''}${r.quien?' · '+esc(r.quien):''}</span></div><span class="num ${isg(r)<0?'neg':'pos'}">${isg(r)<0?'−':'+'}${esc(r.cant)} u</span><button type="button" class="x" data-act="delRack" data-id="${esc(r.id)}">Borrar</button></li>`).join(''):'<li class="empty">Sin movimientos. Cargá el stock inicial de elásticos y abrazaderas.</li>';
+}
+function insForm(){$('#iPlata').hidden=$('#iTipo').value!=='compra';const c=parseInt($('#iCant').value)||0,m=+$('#iMonto').value||0;$('#iUnit').textContent=$('#iTipo').value==='compra'&&c&&m?'Sale '+fm(m/c,$('#iMon').value)+' cada una':''}
+['#iTipo','#iCant','#iMonto','#iMon'].forEach(s=>$(s).addEventListener('input',insForm));$('#iTipo').addEventListener('change',insForm);
+$('#fIns').onsubmit=e=>{e.preventDefault();
+  const typed=$('#iItem').value.trim();const item=insNames().find(n=>norm(n)===norm(typed))||typed;
+  const t=$('#iTipo').value,cant=Math.max(1,parseInt($('#iCant').value)||1),monto=t==='compra'?(+$('#iMonto').value||0):0,mon=$('#iMon').value,nota=$('#iNota').value.trim(),fecha=$('#iFecha').value;
+  const r={id:uid(),ts:String(Date.now()),tipo:t,item,cant,fecha,nota,monto,moneda:mon};
+  if(monto&&$('#iCaja').checked){put('caja',{id:uid(),ts:r.ts,tipo:'egreso',moneda:mon,monto,concepto:'Compra '+cant+' '+item+(nota?' – '+nota:''),cat:'Insumos',fecha})}
+  put('racks',r);$('#iMonto').value='';$('#iNota').value='';$('#iCant').value=1;insForm();toast(monto&&$('#iCaja').checked?'Compra anotada y descontada de la caja':'Stock actualizado');};
 
 /* ---------- motos ---------- */
 const motoById=id=>S.motos.find(m=>m.id===id);
@@ -315,6 +371,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   switch(t.dataset.act){
   case 'delCaja':arm(t,()=>del('caja',id));break;
   case 'delRack':arm(t,()=>del('racks',id));break;
+  case 'pickIns':$('#iItem').value=t.dataset.n;$('#iCant').focus();break;
   case 'newMoto':openMoto();break;
   case 'editMoto':openMoto(motoById(id));break;
   case 'closeMoto':$('#fMoto').hidden=true;break;
@@ -333,8 +390,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeAlq()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAlq()});
 
-function render(){renderCaja();renderRacks();renderMotos();renderCal();renderAlq()}
-$('#cFecha').value=today();$('#rFecha').value=today();rackForm();route();render();
+function render(){renderCaja();renderRacks();renderIns();renderMotos();renderCal();renderAlq()}
+$('#cFecha').value=today();$('#rFecha').value=today();$('#iFecha').value=today();insForm();rackForm();route();render();
 
 /* ---------- datos en Google Sheet ---------- */
 $('#quien').value=LS.get('rs_quien')||'Kali';$('#quien').onchange=()=>LS.set('rs_quien',quien());

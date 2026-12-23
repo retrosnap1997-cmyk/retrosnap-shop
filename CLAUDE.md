@@ -22,6 +22,12 @@
   que se valida en el Apps Script (NUNCA poner el PIN en el repo: es público).
   Si cambia el backend, avisarle a Kali que pegue el Code.gs nuevo y haga
   "Gestionar implementaciones → editar → Nueva versión" (misma URL).
+  Backend v2: campos sin columna se guardan en la columna `extra` (JSON), así
+  que la app puede sumar campos SIN volver a pegar el Code.gs.
+  **Insumos** (elásticos, abrazaderas, etc.) se guardan en la tabla `racks`
+  con el campo `item` (nombre del insumo); las filas sin `item` son surf racks.
+  Una compra de insumos con "Pagado con la caja" crea un egreso en `caja`
+  (rubro Insumos).
 
 ## Publicación
 - GitHub Pages publica **desde la rama `main`** (workflow `.github/workflows/deploy-pages.yml`).
