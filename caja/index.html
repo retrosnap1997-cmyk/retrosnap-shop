@@ -44,8 +44,8 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
 #banner{display:none;background:var(--gold);color:#0F0A0A;padding:10px max(4vw,14px);font-weight:600;font-size:14px}
 </style>
 <header class="band"><div class="wrap">
-  <div><h1><a href="../" class="logo-card" title="Volver al panel"><img src="../assets/logo.jpg" alt="RetroSnap · Surf Goodies" width="1472" height="832"></a></h1><p style="font-weight:800;letter-spacing:2px;font-size:13px">CAJA · RACKS · INSUMOS · MOTO</p></div>
-  <div class="hdr-r"><nav><a href="#" data-v="caja">Caja</a><a href="#" data-v="racks">Surf racks</a><a href="#" data-v="insumos">Insumos</a><a href="#" data-v="moto">Moto</a></nav><label class="soy">Soy <select id="quien"><option>Kali</option><option>Maxi</option></select></label></div>
+  <div><h1><a href="../" class="logo-card" title="Volver al panel"><img src="../assets/logo.jpg" alt="RetroSnap · Surf Goodies" width="1472" height="832"></a></h1><p style="font-weight:800;letter-spacing:2px;font-size:13px">VENDER · CAJA · STOCK · MOTO</p></div>
+  <div class="hdr-r"><nav><a href="#" data-v="vender">Vender</a><a href="#" data-v="caja">Caja</a><a href="#" data-v="racks">Surf racks</a><a href="#" data-v="insumos">Insumos</a><a href="#" data-v="moto">Moto</a></nav><label class="soy">Soy <select id="quien"><option>Kali</option><option>Maxi</option></select></label></div>
 </div></header>
 <div id="banner"></div>
 <div id="pinBox" class="band" hidden><form id="fPin" class="card grid" style="max-width:360px;margin:0 auto"><h3>Entrá con el PIN</h3><div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required></div><div><button class="go" type="submit">Entrar</button></div><div class="mut" id="pinMsg"></div></form></div>
@@ -63,6 +63,38 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
 </style>
 <main class="band" id="app" hidden><div class="wrap">
 
+<style>
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.prod{border:3px solid #000;border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--pink);padding:14px 10px;text-align:center;cursor:pointer;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:4px;font:inherit;color:var(--ink)}
+.prod:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pink)}
+.prod b{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:clamp(16px,4vw,20px)}.prod small{color:var(--mut);font-size:13px}
+.cart li{grid-template-columns:minmax(0,1fr) auto auto}.cart li>div:first-child{grid-column:1/-1}.cart li .qty{grid-column:1}
+.qty{display:flex;align-items:center;gap:4px}.qty button{min-height:36px;min-width:36px;padding:0}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:6px}.seg button{border:0;border-radius:0;min-height:40px;padding:4px 14px;font-size:14px;white-space:nowrap;background:var(--card)}.seg button.on{background:var(--ink);color:#fff}
+.lprice{width:120px;min-height:38px;padding:4px 8px;margin-top:6px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:3px solid #000;padding-top:12px}
+.tot .big{font-size:clamp(32px,8vw,46px)}
+</style>
+<section id="v-vender" class="view grid">
+  <div class="prods">
+    <button type="button" class="prod" data-act="addProd" data-p="rack"><b>Surf rack</b><small>₡35.000 / ₡40.000</small></button>
+    <button type="button" class="prod" data-act="addProd" data-p="Casco"><b>Casco</b><small id="pCasco">poné el precio</small></button>
+    <button type="button" class="prod" data-act="addProd" data-p="Baúl"><b>Baúl</b><small id="pBaul">poné el precio</small></button>
+  </div>
+  <div class="card grid">
+    <h3>Venta</h3>
+    <ul class="list cart" id="cart"></ul>
+    <div class="row">
+      <div><label for="vMon">Moneda</label><select id="vMon"><option value="CRC">Colones ₡</option><option value="USD">Dólares $</option></select></div>
+      <div><label for="vPago">Pago</label><select id="vPago"><option>Efectivo</option><option>SINPE</option><option>Tarjeta</option></select></div>
+      <div><label for="vCli">Cliente (opcional)</label><input id="vCli" placeholder="ej: Lucas"></div>
+    </div>
+    <div class="tot"><span class="mut">Total</span><span class="big" id="vTot">₡0</span></div>
+    <div class="row"><button type="button" class="go" data-act="cobrar2" id="vCobrar">Cobrar y pasar a la caja</button><button type="button" class="ghost" data-act="vaciar">Vaciar</button></div>
+  </div>
+  <div class="card"><h3>Ventas recientes</h3><ul class="list" id="lVentas"></ul></div>
+</section>
+
 <section id="v-caja" class="view grid">
   <div class="bal"><div class="card"><small>Caja en colones</small><div class="big" id="balCRC">₡0</div></div><div class="card usd"><small>Caja en dólares</small><div class="big" id="balUSD">$0.00</div></div></div>
   <form id="fCaja" class="card grid">
@@ -74,7 +106,7 @@ nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}
     </div>
     <div class="row">
       <div style="flex-grow:2"><label for="cConc">Concepto</label><input id="cConc" placeholder="ej: venta boardshort Billabong" required></div>
-      <div><label for="cCat">Rubro</label><select id="cCat"><option>Ropa</option><option>Racks</option><option>Insumos</option><option>Moto</option><option>Gastos</option><option>Otro</option></select></div>
+      <div><label for="cCat">Rubro</label><select id="cCat"><option>Ropa</option><option>Ventas</option><option>Racks</option><option>Insumos</option><option>Moto</option><option>Gastos</option><option>Otro</option></select></div>
       <div><label for="cFecha">Fecha</label><input id="cFecha" type="date" required></div>
     </div>
     <div><button class="go" type="submit">Guardar</button></div>
@@ -235,7 +267,7 @@ async function del(col,id){
 function arm(b,fn){if(b.dataset.armed){fn()}else{b.dataset.armed='1';const t=b.textContent;b.textContent='¿Seguro?';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},3000)}}
 
 /* ---------- vistas ---------- */
-let vista=LS.get('rs_vista')||'caja';
+let vista=LS.get('rs_vista')||'vender';
 function route(){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+vista));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===vista))}
 document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();vista=a.dataset.v;LS.set('rs_vista',vista);route();scrollTo(0,0)});
@@ -275,9 +307,43 @@ $('#fRack').onsubmit=e=>{e.preventDefault();
   if(r.monto&&$('#rCaja').checked){put('caja',{id:uid(),ts:r.ts,tipo:t==='venta'?'ingreso':'egreso',moneda:mon,monto,concepto:(t==='venta'?'Venta ':'Compra ')+cant+' surf rack'+(cant>1?'s':'')+(nota?' – '+nota:''),cat:'Racks',fecha})}
   put('racks',r);$('#rMonto').value='';$('#rNota').value='';$('#rCant').value=1;toast('Stock actualizado');};
 
+/* ---------- vender (POS) ---------- */
+const RACK_PRICE={sin:35000,con:40000};
+let cart=[];
+const lastPrice=n=>{const r=S.racks.filter(x=>x.item&&norm(x.item)===norm(n)&&x.tipo==='venta'&&+x.precioU).sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts))[0];return r?+r.precioU:0};
+function addProd(p){
+  if(p==='rack')cart.push({k:uid(),p:'rack',inst:'sin',qty:1,precio:RACK_PRICE.sin});
+  else{const ex=cart.find(c=>c.p===p);if(ex)ex.qty++;else cart.push({k:uid(),p,qty:1,precio:lastPrice(p)||''})}
+  renderCart()}
+const lineName=c=>c.p==='rack'?'Surf rack '+(c.inst==='con'?'con instalación':'sin instalación'):c.p;
+const total=()=>cart.reduce((a,c)=>a+(+c.precio||0)*c.qty,0);
+function renderCart(){
+  const mon=$('#vMon').value;
+  $('#cart').innerHTML=cart.length?cart.map(c=>`<li><div><b>${esc(lineName(c))}</b>${c.p==='rack'?`<div class="seg"><button type="button" class="${c.inst==='sin'?'on':''}" data-act="inst" data-k="${c.k}" data-v="sin">Sin instalación</button><button type="button" class="${c.inst==='con'?'on':''}" data-act="inst" data-k="${c.k}" data-v="con">Con instalación</button></div>`:''}<div><input class="lprice" type="number" inputmode="decimal" min="0" step="any" data-k="${c.k}" value="${esc(c.precio)}" placeholder="precio c/u" aria-label="Precio de ${esc(lineName(c))}"></div></div><div class="qty"><button type="button" class="ghost" data-act="qty" data-k="${c.k}" data-d="-1" aria-label="Menos">−</button><b>${c.qty}</b><button type="button" class="ghost" data-act="qty" data-k="${c.k}" data-d="1" aria-label="Más">+</button></div><span class="num">${esc(fm((+c.precio||0)*c.qty,mon))}</span></li>`).join(''):'<li class="empty">Tocá un producto para sumarlo a la venta.</li>';
+  $('#vTot').textContent=fm(total(),mon);$('#vCobrar').disabled=!cart.length;
+  const pc=lastPrice('Casco'),pb=lastPrice('Baúl');$('#pCasco').textContent=pc?'último '+fm(pc,'CRC'):'poné el precio';$('#pBaul').textContent=pb?'último '+fm(pb,'CRC'):'poné el precio';
+}
+$('#cart').addEventListener('input',e=>{const i=e.target.closest('.lprice');if(!i)return;const c=cart.find(x=>x.k===i.dataset.k);if(c){c.precio=i.value;$('#vTot').textContent=fm(total(),$('#vMon').value)}});
+$('#cart').addEventListener('change',e=>{if(e.target.closest('.lprice'))renderCart()});
+$('#vMon').onchange=renderCart;
+function cobrarVenta(){
+  if(!cart.length)return;
+  if(cart.some(c=>!(+c.precio>0))){toast('Falta el precio de algún producto');return}
+  const mon=$('#vMon').value,pago=$('#vPago').value,cli=$('#vCli').value.trim(),fecha=today(),ts=String(Date.now()),venta=uid(),tot=total();
+  const desc=cart.map(c=>(c.qty>1?c.qty+'× ':'')+lineName(c)).join(', ');
+  put('caja',{id:uid(),ts,tipo:'ingreso',moneda:mon,monto:tot,concepto:'Venta: '+desc+' ('+pago+')'+(cli?' – '+cli:''),cat:'Ventas',fecha,venta,pago,cliente:cli});
+  cart.forEach(c=>{const base={id:uid(),ts,tipo:'venta',cant:c.qty,fecha,monto:(+c.precio)*c.qty,moneda:mon,precioU:+c.precio,venta,nota:(c.p==='rack'?(c.inst==='con'?'con instalación':'sin instalación'):'')+(cli?(c.p==='rack'?' – ':'')+cli:'')};
+    if(c.p==='rack')put('racks',{...base,inst:c.inst});else put('racks',{...base,item:c.p})});
+  cart=[];$('#vCli').value='';renderCart();toast('Venta cobrada: '+fm(tot,mon));
+}
+function renderVentas(){
+  const l=S.caja.filter(m=>m.venta).sort((a,b)=>(b.fecha+b.ts).localeCompare(a.fecha+a.ts)).slice(0,15);
+  $('#lVentas').innerHTML=l.length?l.map(m=>`<li><div><b>${esc(String(m.concepto).replace(/^Venta: /,''))}</b><span class="mut">${esc(nice(m.fecha))}${m.quien?' · '+esc(m.quien):''}</span></div><span class="num pos">+${esc(fm(m.monto,m.moneda))}</span><button type="button" class="x" data-act="anular" data-id="${esc(m.venta)}">Anular</button></li>`).join(''):'<li class="empty">Todavía no hay ventas cargadas desde acá.</li>';
+}
+
 /* ---------- insumos (se guardan en la tabla racks con el campo item) ---------- */
 const INS_BASE=['Elásticos','Abrazaderas'];
-const isg=r=>r.tipo==='uso'?-1:1;
+const isg=r=>r.tipo==='uso'||r.tipo==='venta'||r.tipo==='salida'?-1:1;
 const norm=s=>String(s||'').trim().toLowerCase();
 function insNames(){const m=new Map();INS_BASE.forEach(n=>m.set(norm(n),n));S.racks.filter(isIns).forEach(r=>{if(!m.has(norm(r.item)))m.set(norm(r.item),r.item)});return [...m.values()]}
 function renderIns(){
@@ -371,6 +437,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   switch(t.dataset.act){
   case 'delCaja':arm(t,()=>del('caja',id));break;
   case 'delRack':arm(t,()=>del('racks',id));break;
+  case 'addProd':addProd(t.dataset.p);break;
+  case 'inst':{const c=cart.find(x=>x.k===t.dataset.k);if(c){c.inst=t.dataset.v;c.precio=RACK_PRICE[c.inst]}renderCart();break}
+  case 'qty':{const c=cart.find(x=>x.k===t.dataset.k);if(c){c.qty+=+t.dataset.d;if(c.qty<1)cart=cart.filter(x=>x!==c)}renderCart();break}
+  case 'vaciar':cart=[];renderCart();break;
+  case 'cobrar2':cobrarVenta();break;
+  case 'anular':arm(t,()=>{S.caja.filter(m=>m.venta===id).forEach(m=>del('caja',m.id));S.racks.filter(r=>r.venta===id).forEach(r=>del('racks',r.id));toast('Venta anulada: se devolvió el stock y se sacó de la caja')});break;
   case 'pickIns':$('#iItem').value=t.dataset.n;$('#iCant').focus();break;
   case 'newMoto':openMoto();break;
   case 'editMoto':openMoto(motoById(id));break;
@@ -390,7 +462,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeAlq()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAlq()});
 
-function render(){renderCaja();renderRacks();renderIns();renderMotos();renderCal();renderAlq()}
+function render(){if(!(document.activeElement&&document.activeElement.classList.contains('lprice')))renderCart();renderVentas();renderCaja();renderRacks();renderIns();renderMotos();renderCal();renderAlq()}
 $('#cFecha').value=today();$('#rFecha').value=today();$('#iFecha').value=today();insForm();rackForm();route();render();
 
 /* ---------- datos en Google Sheet ---------- */

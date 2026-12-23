@@ -28,6 +28,11 @@
   con el campo `item` (nombre del insumo); las filas sin `item` son surf racks.
   Una compra de insumos con "Pagado con la caja" crea un egreso en `caja`
   (rubro Insumos).
+  **Vender** (POS): surf rack sin instalación ₡35.000 / con instalación ₡40.000,
+  casco y baúl (precio a mano; se propone el último). Al cobrar crea un ingreso
+  en `caja` (rubro Ventas, campo `venta` = id de la venta) y una fila `venta`
+  en `racks` por producto (racks sin `item`; casco/baúl con `item`). "Anular"
+  borra todas las filas con ese `venta`.
 
 ## Publicación
 - GitHub Pages publica **desde la rama `main`** (workflow `.github/workflows/deploy-pages.yml`).
